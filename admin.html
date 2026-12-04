@@ -484,9 +484,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
           <div class="f-group"><label>Pages</label><input type="number" id="site-pages-add" placeholder="5" min="1"></div>
           <div class="f-group"><label>Ownership after</label>
             <select id="site-term-add">
-              <option value="36">3 years — Starter</option>
+              <option value="3">3 months — Starter</option>
               <option value="24">2 years — Professional or Premium</option>
               <option value="12">1 year — older plans</option>
+              <option value="36">3 years — older Starter</option>
             </select>
           </div>
         </div>
@@ -553,7 +554,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
       <div class="label">Current Pricing</div>
       <p style="font-size:13px;color:var(--mid);margin-bottom:16px;">Monthly only, nothing up front. These prices are set in the site code and the database rules; ask Claude to change them so every page stays in sync.</p>
       <div class="pricing-card">
-        <div class="mat-row" style="grid-template-columns:120px 1fr;"><span>Starter</span><p>$40/mo · 1-page site · 2 edits/mo · yours after 3 years, then $25/mo</p></div>
+        <div class="mat-row" style="grid-template-columns:120px 1fr;"><span>Starter</span><p>$40/mo · 1-page site · 2 edits/mo · yours after 3 months, then $25/mo</p></div>
         <div class="mat-row" style="grid-template-columns:120px 1fr;"><span>Professional</span><p>$79/mo · up to 10 pages · 10 edits/mo · yours after 2 years, then $55/mo</p></div>
         <div class="mat-row" style="grid-template-columns:120px 1fr;"><span>Premium</span><p>$129/mo · unlimited pages · AI included · unlimited edits (fair use) · yours after 2 years, then $95/mo</p></div>
         <div class="mat-row" style="grid-template-columns:120px 1fr;"><span>Add-ons</span><p>AI assistant $25/mo (Starter, Professional) · extra edits $10 each</p></div>
@@ -652,7 +653,7 @@ async function loadAdmin(){
 const PRICE = {
   monthly: { starter:40, professional:79, premium:129 },
   after:   { starter:25, professional:55, premium:95 },
-  ownMonths: { starter:36, professional:24, premium:24 },
+  ownMonths: { starter:3, professional:24, premium:24 },
   ai: 25
 };
 const LABEL = {
@@ -1254,9 +1255,9 @@ function ownControls(site){
     + (sent ? '<div class="own-flag done">\u2713 Files sent ' + fmtShort(site.files_sent_at) + '</div>' : '')
     + '<div class="own-btns">'
     +   '<select class="own-sel" onchange="ownTerm(\'' + site.id + '\', this.value)">'
-    +     [12,24,36].map(m =>
+    +     [3,12,24,36].map(m =>
             '<option value="' + m + '"' + ((site.ownership_months||12) === m ? ' selected' : '') + '>'
-            + (m/12) + ' year' + (m>12?'s':'') + '</option>').join('')
+            + (m < 12 ? m + ' months' : (m/12) + ' year' + (m>12?'s':'')) + '</option>').join('')
     +   '</select>'
     +   (st.state === 'off'
           ? '<button class="own-b go" onclick="ownStart(\'' + site.id + '\')">Start clock</button>'

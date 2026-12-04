@@ -2135,7 +2135,7 @@ html.intro-on body > *:not(#intro){visibility:hidden !important;}
           <li>Google-ready basics</li>
           <li>Hosting, SSL and security</li>
           <li>2 edits a month</li>
-          <li class="own-line">Yours after 3 years, then $25/mo</li>
+          <li class="own-line">Yours after 3 months, then $25/mo</li>
         </ul>
         <div class="plan-select-indicator">Tap to select →</div>
       </div>
@@ -2311,7 +2311,7 @@ html.intro-on body > *:not(#intro){visibility:hidden !important;}
   <div class="own-tiers anim-fade">
     <div class="own-tier">
       <div class="own-tier-name">Starter</div>
-      <div class="own-tier-time">3 years</div>
+      <div class="own-tier-time">3 months</div>
       <div class="own-tier-sub">$40/mo, then $25/mo</div>
     </div>
     <div class="own-tier">
@@ -2942,9 +2942,9 @@ document.querySelectorAll('.plan-price-num').forEach(el => {
 
 const AI_PRICE = 25;
 const PLAN_INFO = {
-  starter:      { name: 'Starter',      price: 40,  ownYears: 3, after: 25 },
-  professional: { name: 'Professional', price: 79, ownYears: 2, after: 55 },
-  premium:      { name: 'Premium',      price: 129, ownYears: 2, after: 95 }
+  starter:      { name: 'Starter',      price: 40,  ownTerm: '3 months', after: 25 },
+  professional: { name: 'Professional', price: 79, ownTerm: '2 years', after: 55 },
+  premium:      { name: 'Premium',      price: 129, ownTerm: '2 years', after: 95 }
 };
 let selectedWebsite = null;   // kept these names so the contact form and portal hand-off keep working
 let selectedMonthly = null;
@@ -3052,7 +3052,7 @@ function buildSummary(){
       + '<span class="summary-value">' + (included ? 'Included with Premium' : '$' + AI_PRICE + '/mo') + '</span></div>';
   }
   rows += '<div class="summary-row"><span class="summary-label">Ownership</span>'
-    + '<span class="summary-value">Yours after ' + info.ownYears + ' years, then $' + (info.after + aiCost) + '/mo</span></div>';
+    + '<span class="summary-value">Yours after ' + info.ownTerm + ', then $' + (info.after + aiCost) + '/mo</span></div>';
 
   const el = document.getElementById('order-summary');
   if (el) el.innerHTML =
@@ -3206,7 +3206,7 @@ function resetPlans(){
   const QA = [
     { q: "How much does a website cost?",
       k: ["cost","price","much","expensive","pricing","afford","cheap","fee","charge","$"],
-      a: "Plans start at $40 a month with nothing up front. That covers the build, hosting, security and edits, and the site becomes yours after a few years. You see a free preview before paying anything." },
+      a: "Plans start at $40 a month with nothing up front. That covers the build, hosting, security and edits, and the site becomes yours after 3 months on Starter or 2 years on the bigger plans. You see a free preview before paying anything." },
 
     { q: "How long does it take?",
       k: ["long","time","fast","quick","when","soon","turnaround","days","week","deadline"],
@@ -3214,7 +3214,7 @@ function resetPlans(){
 
     { q: "Do I own the site?",
       k: ["own","ownership","mine","keep","files","code","transfer","buy out","buyout"],
-      a: "Yes, if you stay with us. Starter becomes yours after three years, Professional and Premium after two. Then your price drops to just the care plan and you can request every file, free. If you leave early the site comes down, or you can buy out the balance and keep it." },
+      a: "Yes, if you stay with us. Starter becomes yours after three months, Professional and Premium after two years. Then your price drops to just the care plan and you can request every file, free. If you leave early the site comes down, or you can buy out the balance and keep it." },
 
     { q: "What if I need changes later?",
       k: ["change","edit","update","revision","modify","add","fix","maintain","maintenance"],

@@ -598,7 +598,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
           <p style="font-size:13px;color:var(--mid);margin-bottom:16px;">Move to a different plan. Your current plan cancels and the new one starts, so you are never billed twice.</p>
 
           <div class="plan-option" id="sw-m-starter" onclick="selectSwitchPlan('monthly','starter')">
-            <div><div class="plan-option-name">Starter</div><div class="plan-option-price">$40/mo · 1-page site · 2 edits/mo · yours after 3 yrs</div></div>
+            <div><div class="plan-option-name">Starter</div><div class="plan-option-price">$40/mo · 1-page site · 2 edits/mo · yours after 3 months</div></div>
             <span class="plan-option-check">✓</span>
           </div>
           <div class="plan-option" id="sw-m-professional" onclick="selectSwitchPlan('monthly','professional')">
@@ -690,7 +690,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How long does an edit take?</span><span>+</span></div><div class="faq-a">Most edits are completed within 3–5 business days. Complex changes may take longer. You'll see your request status update in the Edit Requests tab.</div></div>
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>What does maintenance include?</span><span>+</span></div><div class="faq-a">Maintenance covers: security updates, hosting uptime monitoring, SSL certificate renewal, and regular backups. It does NOT include new features, integrations, or redesigns.</div></div>
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How do I approve my prototype?</span><span>+</span></div><div class="faq-a">You have 7 days from when your prototype is ready to review and request changes. On day 7 we proceed with the current version and begin your subscription. Use the Edit Requests tab for any remaining changes.</div></div>
-        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Can I own my website?</span><span>+</span></div><div class="faq-a">Yes. Starter becomes yours after 3 years, Professional and Premium after 2. Your countdown runs while your plan is active and you can watch it on the My Sites tab. When it reaches zero your price drops to just the care plan ($25, $55 or $95 a month) and you can request your files, free. If you cancel before then the site comes down, or you can buy out the balance and keep it.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Can I own my website?</span><span>+</span></div><div class="faq-a">Yes. Starter becomes yours after 3 months, Professional and Premium after 2 years. Your countdown runs while your plan is active and you can watch it on the My Sites tab. When it reaches zero your price drops to just the care plan ($25, $55 or $95 a month) and you can request your files, free. If you cancel before then the site comes down, or you can buy out the balance and keep it.</div></div>
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Can I upgrade my plan?</span><span>+</span></div><div class="faq-a">Yes! Contact Nathan or email techBros4yeshua.web.design@gmail.com to upgrade. Your old plan cancels and the new one starts — no double billing.</div></div>
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>What if my site goes down?</span><span>+</span></div><div class="faq-a">Email Nathan immediately at techBros4yeshua.web.design@gmail.com. Hosting issues are treated as urgent and addressed as soon as possible, usually within a few hours.</div></div>
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Can I cancel my subscription?</span><span>+</span></div><div class="faq-a">Yes, you can cancel anytime. Your site stays live until the end of your billing period. After cancellation, hosting ends and the site goes offline.</div></div>
@@ -757,7 +757,7 @@ const SKEY = 'sb_publishable_x9BC4b-yBIZAXz67WTVTkQ_v3wOCGhZ';
 const sb = supabase.createClient(SURL, SKEY);
 
 const PLANS = {
-  starter:      {name:'Starter',      price:'$40/month',  features:['Custom one-page website','Hosting + SSL + security','2 edits per month','Email support','Yours after 3 years, then $25/month']},
+  starter:      {name:'Starter',      price:'$40/month',  features:['Custom one-page website','Hosting + SSL + security','2 edits per month','Email support','Yours after 3 months, then $25/month']},
   professional: {name:'Professional', price:'$79/month', features:['Up to 10 pages','Hosting + SSL + security','10 edits per month','Priority support','Monthly performance report','Yours after 2 years, then $55/month']},
   premium:      {name:'Premium',      price:'$129/month', features:['Unlimited pages','AI assistant included','Unlimited edits (fair use)','24hr priority support','SEO monitoring','Yours after 2 years, then $95/month']}
 };
@@ -1808,9 +1808,9 @@ async function loadDemoApprovals() {
 
 // ── PAYMENT MODAL ──
 const PAY_PLANS = {
-  starter:      { name: 'Starter',      price: 40,  ownYears: 3, after: 25 },
-  professional: { name: 'Professional', price: 79, ownYears: 2, after: 55 },
-  premium:      { name: 'Premium',      price: 129, ownYears: 2, after: 95 }
+  starter:      { name: 'Starter',      price: 40,  ownTerm: '3 months', after: 25 },
+  professional: { name: 'Professional', price: 79, ownTerm: '2 years', after: 55 },
+  premium:      { name: 'Premium',      price: 129, ownTerm: '2 years', after: 95 }
 };
 const PAY_AI = 25;
 let payState = { siteId: null, siteName: null, website: null, monthly: null, ai: false };
@@ -2114,7 +2114,7 @@ function renderPayStep(step) {
 
   document.getElementById('pm-due-today').textContent = '$' + mp;
   document.getElementById('pm-after').textContent =
-    'then $' + mp + '/month · yours after ' + p.ownYears + ' years, then $' + (p.after + (withAI ? PAY_AI : 0)) + '/month';
+    'then $' + mp + '/month · yours after ' + p.ownTerm + ', then $' + (p.after + (withAI ? PAY_AI : 0)) + '/month';
 
   document.getElementById('pm-pay-btn').style.display = 'block';
   document.getElementById('pm-paid').style.display = 'none';
@@ -2188,7 +2188,7 @@ async function confirmPlanSwitch() {
           <div class="pm-title">Choose Your Plan</div>
           <div class="pm-sub">One monthly price, nothing up front. Cancel anytime.</div>
           <div class="plan-option" id="pm-ws-starter" onclick="selectPayPlan('website','starter')">
-            <div><div class="plan-option-name">Starter</div><div class="plan-option-price">$40/mo · 1-page site · 2 edits/mo · yours after 3 years</div></div>
+            <div><div class="plan-option-name">Starter</div><div class="plan-option-price">$40/mo · 1-page site · 2 edits/mo · yours after 3 months</div></div>
             <span class="plan-option-check">✓</span>
           </div>
           <div class="plan-option" id="pm-ws-professional" onclick="selectPayPlan('website','professional')">
