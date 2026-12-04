@@ -25,16 +25,19 @@
   .bar .who b { color: var(--text); font-weight: 600; }
   .bar a { flex: none; background: var(--lime); color: #111; text-decoration: none; font-weight: 700; font-size: 13.5px; padding: 9px 16px; border-radius: 100px; white-space: nowrap; }
   .bar a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .bar a.call { background: transparent; color: var(--lime); border: 1.5px solid rgba(200,241,53,.45); padding: 7.5px 14px; }
   iframe { position: fixed; top: 52px; left: 0; width: 100%; height: calc(100% - 52px); border: 0; background: #fff; }
   .state { position: fixed; inset: 52px 0 0; display: grid; place-items: center; text-align: center; padding: 24px; }
   .state p { max-width: 30em; line-height: 1.6; color: var(--muted); }
   .state b { display: block; color: var(--text); font-size: 20px; margin-bottom: 8px; }
   @media (max-width: 420px) { .bar .who span { display: none; } }
+  @media (max-width: 360px) { .bar a.call { display: none; } }
 </style>
 </head>
 <body>
   <div class="bar">
     <div class="who" id="who"><span>Website preview by </span><b>Tech Bros for Yeshua</b></div>
+    <a id="call" class="call" href="index.html#callback">Get a call</a>
     <a id="claim" href="index.html#contact">Make it yours</a>
   </div>
   <div class="state" id="state"><p>Loading your preview...</p></div>
@@ -66,6 +69,7 @@
     document.getElementById('who').innerHTML = '<span>Preview for </span><b></b>';
     document.querySelector('#who b').textContent = name;
     document.getElementById('claim').href = 'index.html?claim=' + encodeURIComponent(name) + '#pricing';
+    document.getElementById('call').href = 'index.html?claim=' + encodeURIComponent(name) + '#callback';
 
     // the preview runs isolated from this page and from any login
     const frame = document.createElement('iframe');

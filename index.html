@@ -1697,6 +1697,16 @@ input:focus, select:focus, textarea:focus {
 .cf-field textarea{min-height:120px;resize:vertical;line-height:1.6;}
 .cf-alert{display:none;font-size:13.5px;padding:12px 16px;border-radius:10px;line-height:1.55;}
 .cf-alert.err{display:block;background:rgba(220,50,50,.1);border:1px solid rgba(220,50,50,.28);color:#ff9c9c;}
+.cf-field select{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:13px 16px;font-family:'DM Sans',system-ui,sans-serif;font-size:15px;
+  color:#fff;outline:none;width:100%;transition:border-color .2s;}
+.cf-field select:focus{border-color:var(--lime);box-shadow:0 0 0 2px rgba(200,241,53,.12);}
+.cf-field select option{background:#111510;color:#fff;}
+.cb-consent{display:flex;gap:12px;align-items:flex-start;background:rgba(200,241,53,.04);
+  border:1.5px solid rgba(200,241,53,.15);border-radius:12px;padding:14px 16px;}
+.cb-consent input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--lime);cursor:pointer;}
+.cb-consent label{font-size:13px;line-height:1.6;color:rgba(255,255,255,.7);cursor:pointer;}
+.cb-consent.need{border-color:rgba(220,50,50,.5);}
 
 
 .work-card{display:flex;gap:20px;align-items:flex-start;background:rgba(10,12,5,.75);
@@ -2394,6 +2404,85 @@ html.intro-on body > *:not(#intro){visibility:hidden !important;}
   </a>
 </section>
 
+<section id="callback" class="section" style="max-width:640px;margin:0 auto;padding:80px 30px 20px;">
+  <div class="sec-label anim-fade" style="text-align:center;">Rather talk?</div>
+  <div class="sec-title anim-fade" style="text-align:center;font-size:clamp(28px,4vw,52px);">
+    Have my assistant<br>call you
+  </div>
+  <p style="color:var(--mid);font-size:16px;line-height:1.7;margin:16px 0 34px;text-align:center;" class="anim-fade">
+    Leave your number and a good time, and we'll give you a call. Our AI phone assistant
+    may make the call: it asks a few quick questions about your business and sets up your free demo site.
+  </p>
+
+  <div id="cb-done" style="display:none;text-align:center;padding:44px 20px;" role="status" aria-live="polite">
+    <div style="font-size:46px;margin-bottom:14px;">📞</div>
+    <div style="font-family:'Syne',system-ui,sans-serif;font-weight:700;font-size:21px;margin-bottom:8px;">Call request received</div>
+    <div style="color:var(--mid);font-size:15px;line-height:1.65;">
+      Thanks. Expect a call from Tech Bros for Yeshua around the time you picked.
+      Changed your mind? Tell the caller, or email
+      <a href="mailto:techbros4yeshua.web.design@gmail.com" style="color:var(--lime);">techbros4yeshua.web.design@gmail.com</a>, and we won't call.
+    </div>
+  </div>
+
+  <form id="cb-form" class="cf-grid anim-fade" novalidate onsubmit="event.preventDefault();sendCallback();">
+    <div id="cb-msg" class="cf-alert" role="alert"></div>
+
+    <div class="cf-two">
+      <div class="cf-field">
+        <label for="cb-name">Your name</label>
+        <input type="text" id="cb-name" placeholder="Maria Reyes" autocomplete="name" maxlength="120" required>
+      </div>
+      <div class="cf-field">
+        <label for="cb-biz">Business name <span>optional</span></label>
+        <input type="text" id="cb-biz" placeholder="Reyes Landscaping" autocomplete="organization" maxlength="200">
+      </div>
+    </div>
+
+    <div class="cf-two">
+      <div class="cf-field">
+        <label for="cb-phone">Phone number</label>
+        <input type="tel" id="cb-phone" placeholder="(530) 555-0123" autocomplete="tel" inputmode="tel" maxlength="30" required>
+      </div>
+      <div class="cf-field">
+        <label for="cb-time">Best time to call</label>
+        <select id="cb-time">
+          <option value="Any time (8am-7pm Pacific)">Any time</option>
+          <option value="Morning (8-11am Pacific)">Morning, 8-11am</option>
+          <option value="Midday (11am-2pm Pacific)">Midday, 11am-2pm</option>
+          <option value="Afternoon (2-5pm Pacific)">Afternoon, 2-5pm</option>
+          <option value="Evening (5-7pm Pacific)">Evening, 5-7pm</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cf-field">
+      <label for="cb-note">Anything we should know? <span>optional</span></label>
+      <textarea id="cb-note" maxlength="2000" style="min-height:90px;" placeholder="What your business does, or what you want your site to do."></textarea>
+    </div>
+
+    <!-- spam trap: people never see or fill this -->
+    <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+      <label for="cb-website">Leave this empty</label>
+      <input type="text" id="cb-website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="cb-consent">
+      <input type="checkbox" id="cb-consent">
+      <label for="cb-consent" id="cb-consent-text">Yes, Tech Bros for Yeshua may call me at the phone number I entered about getting a website, including calls made with an AI or artificial voice and automated technology, even if my number is on a Do Not Call list. I understand this consent is not a condition of buying anything, and I can opt out any time by telling the caller or emailing techbros4yeshua.web.design@gmail.com.</label>
+    </div>
+
+    <button type="submit" class="btn-primary" id="cb-send" style="width:100%;padding:17px;font-size:16px;">
+      Have the assistant call me →
+    </button>
+
+    <p style="font-size:12px;color:rgba(255,255,255,0.28);text-align:center;line-height:1.6;">
+      We only call the number you give us, about your website. See our
+      <a href="privacy.html#calls" style="color:var(--lime);">Privacy Policy</a>.
+      Prefer email? <a href="#contact" style="color:var(--lime);">Send a message instead</a>.
+    </p>
+  </form>
+</section>
+
 <section id="contact" class="section" style="max-width:640px;margin:0 auto;padding:80px 30px;">
   <div class="sec-label anim-fade" style="text-align:center;">Get in touch</div>
   <div class="sec-title anim-fade" style="text-align:center;font-size:clamp(28px,4vw,52px);">
@@ -2449,7 +2538,8 @@ html.intro-on body > *:not(#intro){visibility:hidden !important;}
 
     <p style="font-size:12px;color:rgba(255,255,255,0.28);text-align:center;line-height:1.6;">
       No obligation, no credit card. Prefer to talk?
-      <a href="mailto:techBros4yeshua.web.design@gmail.com" style="color:var(--lime);">Email us directly</a>.
+      <a href="#callback" style="color:var(--lime);">Get a call from us</a> or
+      <a href="mailto:techBros4yeshua.web.design@gmail.com" style="color:var(--lime);">email us directly</a>.
       <br>Already a client? <a href="portal.html" style="color:var(--lime);">Sign in to your portal</a>.
     </p>
   </div>
@@ -2461,6 +2551,7 @@ html.intro-on body > *:not(#intro){visibility:hidden !important;}
   <div class="footer-links">
     <a href="#how">How It Works</a>
     <a href="#pricing">Pricing</a>
+    <a href="#callback">Get a Call</a>
     <a href="#login">Client Login</a>
     <a href="portal.html?action=inquiry">Get Started</a>
     <a href="terms.html">Terms</a>
@@ -3162,6 +3253,108 @@ function resetPlans(){
     document.getElementById('cf-form').style.display = 'none';
     document.getElementById('cf-done').style.display = 'block';
     document.getElementById('cf-done').scrollIntoView({ behavior:'smooth', block:'center' });
+  };
+})();
+</script>
+<script>
+// ── CALLBACK REQUEST with call consent — no account required ──
+(function(){
+  const SB = supabase.createClient(
+    'https://ganpjzutbzygaxlcgejd.supabase.co',
+    'sb_publishable_x9BC4b-yBIZAXz67WTVTkQ_v3wOCGhZ');
+  // bump this whenever the consent wording changes, so each record shows which version was signed
+  const CONSENT_VERSION = '2026-12-04';
+  const $ = (id) => document.getElementById(id);
+
+  function fail(text){
+    const a = $('cb-msg');
+    a.className = 'cf-alert err';
+    a.textContent = text;
+    a.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+
+  // arriving from a preview link: prefill the business name
+  try {
+    const claim = new URLSearchParams(location.search).get('claim');
+    if (claim) { const b = $('cb-biz'); if (b && !b.value) b.value = claim.slice(0, 200); }
+  } catch (e) {}
+
+  $('cb-consent').addEventListener('change', () => $('cb-consent').parentNode.classList.remove('need'));
+
+  let busy = false;
+  window.sendCallback = async function(){
+    if (busy) return;
+    $('cb-msg').className = 'cf-alert';
+
+    // bots fill every field; quietly show success and store nothing
+    if ($('cb-website').value) {
+      $('cb-form').style.display = 'none';
+      $('cb-done').style.display = 'block';
+      return;
+    }
+
+    const name  = $('cb-name').value.trim();
+    const biz   = $('cb-biz').value.trim();
+    const raw   = $('cb-phone').value.trim();
+    const when  = $('cb-time').value;
+    const note  = $('cb-note').value.trim();
+    let digits  = raw.replace(/\D/g, '');
+    if (digits.length === 11 && digits[0] === '1') digits = digits.slice(1);
+
+    if (!name){ fail('Please add your name.'); $('cb-name').focus(); return; }
+    if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(digits)){
+      fail('Please enter a 10-digit US phone number, like (530) 555-0123.');
+      $('cb-phone').focus();
+      return;
+    }
+    if (!$('cb-consent').checked){
+      $('cb-consent').parentNode.classList.add('need');
+      fail('Please tick the box so we are allowed to call you. Prefer no calls? Use the message form below instead.');
+      return;
+    }
+
+    const pretty  = '(' + digits.slice(0,3) + ') ' + digits.slice(3,6) + '-' + digits.slice(6);
+    const consent = $('cb-consent-text').textContent.replace(/\s+/g, ' ').trim();
+    const now     = new Date().toISOString();
+
+    busy = true;
+    const btn = $('cb-send');
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+
+    const { error } = await SB.from('edit_requests').insert({
+      user_id: null,
+      page: 'CALLBACK REQUEST',
+      edit_type: '📞 Call request — ' + (biz || name),
+      message: 'Name: ' + name
+        + '\nBusiness: ' + (biz || '—')
+        + '\nPhone: ' + pretty
+        + '\nBest time: ' + when
+        + '\nWants: a call from the Tech Bros for Yeshua phone assistant'
+        + (note ? '\n\nNote:\n' + note : '')
+        + '\n\n--- CALL CONSENT RECORD ---'
+        + '\nConsent: YES (visitor ticked the box)'
+        + '\nNumber covered: +1' + digits
+        + '\nConsent text shown (version ' + CONSENT_VERSION + '):\n"' + consent + '"'
+        + '\nSubmitted (visitor clock, UTC): ' + now
+        + '\nPage: ' + location.href.slice(0, 300)
+        + '\nBrowser: ' + navigator.userAgent.slice(0, 300),
+      status: 'inquiry'
+    });
+
+    busy = false;
+    btn.textContent = 'Have the assistant call me →';
+    btn.disabled = false;
+
+    if (error){
+      fail('That didn\'t go through. Please email techbros4yeshua.web.design@gmail.com '
+           + 'with your number and a good time, and we\'ll call you.');
+      return;
+    }
+
+    $('cb-form').style.display = 'none';
+    $('cb-done').style.display = 'block';
+    $('cb-done').scrollIntoView({ behavior:'smooth', block:'center' });
   };
 })();
 </script>
