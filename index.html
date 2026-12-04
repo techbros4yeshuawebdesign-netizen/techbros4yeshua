@@ -3324,9 +3324,11 @@ function resetPlans(){
 
     const { error } = await SB.from('edit_requests').insert({
       user_id: null,
-      page: 'CALLBACK REQUEST',
+      // the database only lets the public save rows with this page value (row-level security)
+      page: 'WEBSITE ENQUIRY',
       edit_type: '📞 Call request — ' + (biz || name),
-      message: 'Name: ' + name
+      message: 'CALL REQUEST: wants a phone call (consent record below)'
+        + '\n\nName: ' + name
         + '\nBusiness: ' + (biz || '—')
         + '\nPhone: ' + pretty
         + '\nBest time: ' + when
