@@ -1618,6 +1618,10 @@ input:focus, select:focus, textarea:focus {
   letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:8px;}
 .ownership-note p{font-size:13px;color:var(--mid);line-height:1.7;margin:0;}
 .ownership-note a{color:var(--lime);text-decoration:underline;}
+.cancel-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px;}
+.cancel-list li{font-size:13px;color:var(--mid);line-height:1.6;padding-left:18px;position:relative;}
+.cancel-list li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--lime);}
+.cancel-list b{color:#fff;}
 
 
 .plan-features li.feat-star{color:var(--lime);font-weight:600;}
@@ -2036,15 +2040,15 @@ html.intro-on body > *:not(#intro){visibility:hidden !important;}
   <div class="sec-label reveal" style="text-align:center;">By the numbers</div>
   <div class="stats-grid-hero" style="margin-top:32px;">
     <div class="stat-item">
-      <div class="stat-counter" data-target="100">0</div><div style="font-size:14px;color:var(--lime);font-weight:700;">%</div>
-      <div class="stat-label">Client satisfaction</div>
+      <div class="stat-counter" data-target="0">0</div><div style="font-size:14px;color:var(--lime);font-weight:700;">contracts</div>
+      <div class="stat-label">Cancel anytime</div>
     </div>
     <div class="stat-item">
-      <div class="stat-counter" data-target="7">0</div><div style="font-size:14px;color:var(--lime);font-weight:700;">days</div>
-      <div class="stat-label">Average prototype delivery</div>
+      <div class="stat-counter" data-target="3">0</div><div style="font-size:14px;color:var(--lime);font-weight:700;">months</div>
+      <div class="stat-label">Until a Starter site is yours</div>
     </div>
     <div class="stat-item">
-      <div class="stat-counter" data-target="55">0</div><div style="font-size:14px;color:var(--lime);font-weight:700;">$/mo</div>
+      <div class="stat-counter" data-target="40">0</div><div style="font-size:14px;color:var(--lime);font-weight:700;">$/mo</div>
       <div class="stat-label">Starting price</div>
     </div>
     <div class="stat-item">
@@ -2192,12 +2196,16 @@ html.intro-on body > *:not(#intro){visibility:hidden !important;}
     <div class="ownership-note reveal">
       <div class="ownership-title">No upfront cost. Ever.</div>
       <p>
-        One monthly price covers the build, hosting, security and your edits. You see a free preview of
-        your site before you pay anything. <strong style="color:#fff;">Stay with us and the site becomes yours</strong>,
-        then your price drops to just the care plan. Cancel anytime; if you leave before it's yours, the
-        site comes down, or you can buy out the balance and keep it.
-        <a href="#ownership">How ownership works &rarr;</a>
+        One monthly price covers the build, hosting, security and your edits. You see a free preview
+        before you pay anything. <strong style="color:#fff;">Stay with us and the site becomes yours</strong>,
+        then your price drops to just the care plan.
       </p>
+      <ul class="cancel-list">
+        <li><b>Cancel anytime.</b> No contract, no cancellation fee.</li>
+        <li><b>Cancel before it's yours:</b> the site goes offline at the end of your paid month, or pay the months left and keep it.</li>
+        <li><b>Cancel after it's yours:</b> you keep every file, free. Your domain is always yours.</li>
+      </ul>
+      <p><a href="#ownership">How ownership works &rarr;</a></p>
     </div>
 
     <!-- AI ASSISTANT -->
@@ -2317,6 +2325,15 @@ html.intro-on body > *:not(#intro){visibility:hidden !important;}
     everything your site needs to run somewhere else — no charge, no argument.
     Once it's yours, your price drops to just the care plan.
   </p>
+
+  <div class="ownership-note anim-fade" style="margin:0 auto 30px;max-width:640px;">
+    <div class="ownership-title">What happens if I cancel?</div>
+    <ul class="cancel-list">
+      <li><b>Before it's yours:</b> your site goes offline at the end of your paid month. Want to keep it? Pay the months left on your countdown and it's yours.</li>
+      <li><b>After it's yours:</b> you keep every file, free, and can host it anywhere.</li>
+      <li><b>Either way:</b> no contract, no cancellation fee, and your domain stays yours.</li>
+    </ul>
+  </div>
 
   <div class="own-tiers anim-fade">
     <div class="own-tier">
@@ -3409,7 +3426,11 @@ function resetPlans(){
 
     { q: "Do I own the site?",
       k: ["own","ownership","mine","keep","files","code","transfer","buy out","buyout"],
-      a: "Yes, if you stay with us. Starter becomes yours after three months, Professional and Premium after two years. Then your price drops to just the care plan and you can request every file, free. If you leave early the site comes down, or you can buy out the balance and keep it." },
+      a: "Yes, if you stay with us. Starter is yours after 3 months, Professional and Premium after 2 years. Then your price drops to the care plan and you can request every file, free." },
+
+    { q: "What happens if I cancel?",
+      k: ["cancel","cancellation","quit","stop","leave","end","contract","commitment","obligation"],
+      a: "You can cancel anytime with no fee. If your site isn't yours yet, it goes offline at the end of your paid month, or you can pay the months left and keep it. If it's already yours, you keep every file. Your domain is always yours." },
 
     { q: "What if I need changes later?",
       k: ["change","edit","update","revision","modify","add","fix","maintain","maintenance"],
