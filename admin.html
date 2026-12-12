@@ -1384,8 +1384,9 @@ async function queueBuild(id){
   loadSitesMgmt(); refreshRecord();
 }
 async function approveSite(id){
-  const { data: s } = await sb.from('sites').select('id,user_id,site_name,slug,site_url').eq('id', id).single();
+  const { data: s } = await sb.from('sites').select('id,user_id,site_name,slug,site_url,status').eq('id', id).single();
   if (!s) return;
+  if (s.status !== 'active' && !confirm(s.site_name + ' is not marked Live (paid) yet. Clients are billed from go-live, so publish after their first payment clears.\n\nPublish anyway?')) return;
   if (!confirm('Make ' + s.site_name + ' public now? The client gets an email with the link.')) return;
   const url = SITE_BASE + s.slug;
   const upd = { build_status: 'live', published_at: new Date().toISOString() };
@@ -1774,9 +1775,15 @@ function setupRealtime(){
   }).subscribe();
   sb.channel('admin-profiles-update').on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},()=>{loadClients();}).subscribe();
 
+  // Client approved a preview (no charge yet): build the full site next
+  sb.channel('admin-sites-new').on('postgres_changes',{event:'INSERT',schema:'public',table:'sites'},(payload)=>{
+    if(payload.new.inquiry_id) showAdminToast(payload.new.site_name+' approved their preview. Build the full site; they pay when they launch.', 'lime');
+    if(document.getElementById('tab-sites-mgmt').classList.contains('active'))loadSitesMgmt();
+  }).subscribe();
+
   // Sites updated
   sb.channel('admin-sites').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sites'},(payload)=>{
-    if(payload.new.status==='payment-pending') showAdminToast('💳 '+payload.new.site_name+' — Client ready to pay! Set to Live after payment.', 'lime');
+    if(payload.new.status==='payment-pending') showAdminToast('💳 '+payload.new.site_name+' is paying to launch. Once payment clears, set it to Live and approve go-live.', 'lime');
     if(document.getElementById('tab-sites-mgmt').classList.contains('active'))loadSitesMgmt();
     loadClients();
   }).subscribe();

@@ -689,7 +689,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How many edits do I get per month?</span><span>+</span></div><div class="faq-a">Starter: 2 edits a month. Professional: 10 a month. Premium: unlimited within fair use. Extra edits on Starter or Professional are $10 each.</div></div>
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How long does an edit take?</span><span>+</span></div><div class="faq-a">Most edits are completed within 3–5 business days. Complex changes may take longer. You'll see your request status update in the Edit Requests tab.</div></div>
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>What does maintenance include?</span><span>+</span></div><div class="faq-a">Maintenance covers: security updates, hosting uptime monitoring, SSL certificate renewal, and regular backups. It does NOT include new features, integrations, or redesigns.</div></div>
-        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How do I approve my prototype?</span><span>+</span></div><div class="faq-a">You have 7 days from when your prototype is ready to review and request changes. On day 7 we proceed with the current version and begin your subscription. Use the Edit Requests tab for any remaining changes.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How do I approve my prototype?</span><span>+</span></div><div class="faq-a">Look it over and request any changes. When you are happy, tap Launch: you pick your plan, your first month is charged then, and your site goes live as soon as payment clears. Nothing is charged before launch.</div></div>
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Can I own my website?</span><span>+</span></div><div class="faq-a">Yes. Starter becomes yours after 3 months, Professional and Premium after 2 years. Your countdown runs while your plan is active and you can watch it on the My Sites tab. When it reaches zero your price drops to just the care plan ($25, $55 or $95 a month) and you can request your files, free. If you cancel before then the site comes down, or you can buy out the balance and keep it.</div></div>
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Can I upgrade my plan?</span><span>+</span></div><div class="faq-a">Yes! Contact Nathan or email techBros4yeshua.web.design@gmail.com to upgrade. Your old plan cancels and the new one starts — no double billing.</div></div>
         <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>What if my site goes down?</span><span>+</span></div><div class="faq-a">Email Nathan immediately at techBros4yeshua.web.design@gmail.com. Hosting issues are treated as urgent and addressed as soon as possible, usually within a few hours.</div></div>
@@ -1146,27 +1146,63 @@ let siteConfig   = null;
 
 function escP(t){ return String(t||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-function previewSteps(stage, siteStatus){
-  const lbl = ['Request received','Designing your preview','Preview ready','Checkout'];
-  let i = ['received','designing','ready'].indexOf(stage);
-  if (siteStatus === 'payment-pending') i = 3;
-  return '<div class="pv-steps">' + lbl.map((l,k)=>`<span class="pv-step ${k<i?'on':''} ${k===i?'now':''}">${k===i && stage!=='ready' ? '<span class="pv-dot"></span>' : ''}${l}</span>`).join('') + '</div>';
+// Steps a preview moves through. Nothing is charged until Launch.
+function previewStepIndex(r){
+  if (r.site_status === 'payment-pending') return 4;
+  if (r.site_id) return previewBuilt(r) ? 4 : 3;
+  return Math.max(0, ['received','designing','ready'].indexOf(r.stage));
+}
+function previewBuilt(r){ return r.build === 'review' || r.build === 'live'; }
+function previewSteps(r){
+  const lbl = ['Request received','Designing your preview','Preview ready','Building your site','Launch'];
+  const i = previewStepIndex(r);
+  const busy = i < 2 || i === 3;
+  return '<div class="pv-steps">' + lbl.map((l,k)=>`<span class="pv-step ${k<i?'on':''} ${k===i?'now':''}">${k===i && busy ? '<span class="pv-dot"></span>' : ''}${l}</span>`).join('') + '</div>';
 }
 
 function previewCard(r){
   const name = escP(r.business || 'your business');
   const id = r.inquiry_id;
   const files = `<button class="pv-ghost" onclick="openMaterials('${id}')">Send photos &amp; info</button>`;
-  if (r.stage === 'ready' && r.site_status === 'payment-pending') {
+  const jsName = escP(String(r.business || 'your business').replace(/['"\\]/g, ''));   // safe inside onclick quotes
+  const fullLink = r.slug ? SITE_BASE + encodeURIComponent(r.slug) : '';
+  const lookBtn = (cls) => (fullLink && previewBuilt(r))
+    ? `<button class="${cls}" onclick="window.open('${fullLink}','_blank','noopener')">Look it over</button>` : '';
+  if (r.site_id && r.site_status === 'payment-pending') {
     return `<div class="pv-card fade-in">
-      <div class="pv-label">Website preview</div>
+      <div class="pv-label">Launching your website</div>
       <div class="pv-title">${name}: checkout started</div>
-      <div class="pv-sub">As soon as payment clears we start building the real site. Send your logo, photos and any details now so they go straight in.</div>
-      ${previewSteps(r.stage, r.site_status)}
+      <div class="pv-sub">Your website goes live as soon as your first payment clears, and your billing starts that day.</div>
+      ${previewSteps(r)}
       <div class="pv-actions">
-        <button class="lime-solid" onclick="openPreview('${id}', this, '${escP(r.demo_url || '')}')">View preview</button>
+        ${lookBtn('lime-solid')}
+        <button class="pv-ghost" onclick="openPaymentModal('${r.site_id}', '${jsName}')">Open checkout again</button>
         ${files}
-        <button class="pv-ghost" onclick="openPaymentModal('${r.site_id}', '${name.replace(/'/g,'')}')">Open checkout again</button>
+      </div>
+    </div>`;
+  }
+  if (r.site_id && previewBuilt(r)) {
+    return `<div class="pv-card fade-in">
+      <div class="pv-label">Ready to launch</div>
+      <div class="pv-title">Your website for ${name} is ready.</div>
+      <div class="pv-sub">Look it over and send any changes with Request Edit. When you are happy, launch it: you pick your plan, your first month is charged then, and your website goes live as soon as payment clears.</div>
+      ${previewSteps(r)}
+      <div class="pv-actions">
+        ${lookBtn('pv-ghost')}
+        <button class="lime-solid" onclick="openPaymentModal('${r.site_id}', '${jsName}')">Launch my website</button>
+        <button class="pv-ghost" onclick="showTab('new-request')">Request Edit</button>
+      </div>
+    </div>`;
+  }
+  if (r.site_id) {
+    return `<div class="pv-card wait fade-in">
+      <div class="pv-label">Preview approved</div>
+      <div class="pv-title">Building your website for ${name}</div>
+      <div class="pv-sub">We are building your full website from this preview and will let you know when it is ready to look over. Nothing is charged until you launch it.</div>
+      ${previewSteps(r)}
+      <div class="pv-actions">
+        <button class="pv-ghost" onclick="openPreview('${id}', this, '${escP(r.demo_url || '')}')">View preview</button>
+        ${files}
       </div>
     </div>`;
   }
@@ -1179,7 +1215,7 @@ function previewCard(r){
       <div class="pv-label">${updating ? 'Updating your preview' : 'Website preview'}</div>
       <div class="pv-title">Your preview for ${name} is ${updating ? 'being updated' : 'ready'}.</div>
       <div class="pv-sub">${sub}</div>
-      ${previewSteps(r.stage)}
+      ${previewSteps(r)}
       <div class="pv-actions">
         <button class="lime-solid" onclick="openPreview('${id}', this, '${escP(r.demo_url || '')}')">View preview</button>
         <button class="lime-solid" onclick="acceptPreview('${id}', this)">I like it</button>
@@ -1195,7 +1231,7 @@ function previewCard(r){
     <div class="pv-label">Website preview</div>
     <div class="pv-title">Working on ${name}</div>
     <div class="pv-sub">${msg} Want it to look like you? Send your logo and photos now.</div>
-    ${previewSteps(r.stage)}
+    ${previewSteps(r)}
     <div class="pv-actions">${files}</div>
   </div>`;
 }
@@ -1211,6 +1247,12 @@ async function loadPreviews(){
   const { data, error } = await sb.rpc('my_previews');
   if (error) { console.warn('previews', error.message); return; }
   previewRows = (data || []).filter(r => r.site_status !== 'active');
+  const siteIds = previewRows.map(r => r.site_id).filter(Boolean);
+  if (siteIds.length) {
+    const { data: built } = await sb.from('sites').select('id,build_status,slug').in('id', siteIds);
+    const byId = {}; (built || []).forEach(s => { byId[s.id] = s; });
+    previewRows.forEach(r => { const s = byId[r.site_id]; if (s) { r.build = s.build_status; r.slug = s.slug; } });
+  }
 
   // which previews still have photos, text or change requests waiting to go in
   const before = previewUpdating;
@@ -1238,7 +1280,8 @@ async function loadPreviews(){
   });
 
   const tb = document.getElementById('sites-tab-btn');
-  if (tb) tb.textContent = previewRows.some(r => r.stage === 'ready' && r.site_status !== 'payment-pending') ? 'My Sites \u2022 Preview ready' : 'My Sites';
+  if (tb) tb.textContent = previewRows.some(r => r.site_id && previewBuilt(r) && r.site_status !== 'payment-pending') ? 'My Sites \u2022 Ready to launch'
+    : previewRows.some(r => r.stage === 'ready' && !r.site_id) ? 'My Sites \u2022 Preview ready' : 'My Sites';
   clearTimeout(previewTimer);
   if (previewRows.some(r => r.stage !== 'ready') || previewUpdating.size) previewTimer = setTimeout(loadPreviews, 60000);
   if (previewRows.length && document.getElementById('req-list')) loadRequests();
@@ -1267,15 +1310,16 @@ async function openPreview(inquiryId, btn, demoUrl){
   }
 }
 
-// "I like it": create the site record, then run the normal checkout
+// "I like it": record the approval so the full site gets built.
+// Nothing is charged here; checkout opens from "Launch my website" once the full site is ready.
 async function acceptPreview(inquiryId, btn){
+  if (!confirm('Approve this preview?\n\nWe build your full website from it next. Nothing is charged now: you pick your plan and pay your first month when you launch.')) return;
   const old = btn ? btn.textContent : '';
   if (btn) { btn.textContent = 'One moment...'; btn.disabled = true; }
   const { data: siteId, error } = await sb.rpc('accept_preview', { p_inquiry: inquiryId });
   if (btn) { btn.textContent = old; btn.disabled = false; }
-  if (error || !siteId) { showToast('Could not start checkout. Please try again.'); return; }
-  const r = previewRows.find(x => x.inquiry_id === inquiryId) || {};
-  openPaymentModal(siteId, r.business || 'Your website');
+  if (error || !siteId) { showToast('Could not save your approval. Please try again.'); return; }
+  showToast('Approved. We are building your full website now.');
   loadPreviews();
 }
 
@@ -1795,12 +1839,12 @@ async function loadDemoApprovals() {
     <div class="demo-approval-card">
       <div class="demo-title">🔧 Your Demo is Ready — ${s.site_name}</div>
       <div class="demo-sub">
-        Nathan has built your prototype! Review it below and let us know if you'd like to proceed or request changes.
+        Nathan has built your prototype! Review it below and request any changes. When you launch, you pick your plan, your first month is charged then, and your site goes live as soon as payment clears.
         ${s.site_url ? `<br><a href="${s.site_url}" target="_blank" style="color:var(--lime);font-weight:700;">👁️ View Demo →</a>` : ''}
         ${s.approval_deadline ? `<br>⏰ Approval deadline: <strong style="color:#ffb400;">${new Date(s.approval_deadline).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</strong>` : ''}
       </div>
       <div class="demo-btns">
-        <button class="demo-approve-btn" onclick="openPaymentModal('${s.id}','${s.site_name}')">✅ Yes, I Love It — Proceed to Payment</button>
+        <button class="demo-approve-btn" onclick="openPaymentModal('${s.id}','${escP(String(s.site_name || '').replace(/['"\\]/g, ''))}')">Yes, launch my website</button>
         <button class="demo-changes-btn" onclick="showTab('new-request')">✏️ Request Changes</button>
       </div>
     </div>`).join('');
@@ -2067,7 +2111,7 @@ async function recordPaymentIntent(){
     + ' · $' + mp + '/mo',
     mp);
 
-  showToast('Checkout opened. Nathan is notified once payment clears.');
+  showToast('Checkout opened. Your website goes live as soon as payment clears.');
   closePaymentModal();
   loadSites();
 }
@@ -2208,8 +2252,8 @@ async function confirmPlanSwitch() {
 
         <!-- STEP 3: PAYMENT -->
         <div class="payment-step" id="pm-step3">
-          <div class="pm-title">Complete Your Payment</div>
-          <div class="pm-sub">Your first month today, then the same each month. Nothing else up front.</div>
+          <div class="pm-title">Launch Your Website</div>
+          <div class="pm-sub">Your first month is charged now and your website goes live as soon as it clears. Then the same each month, nothing else up front.</div>
 
           <div class="checkout-box">
             <div class="checkout-row">
